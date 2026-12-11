@@ -244,7 +244,8 @@ struct PackScanView: View {
 
     private func header(_ title: String, detail: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.system(size: 20, weight: .bold, design: .serif))
+            Text(title).scaledFont(20, weight: .bold, design: .serif, relativeTo: .title3)
+                .accessibilityAddTraits(.isHeader)
             Text(detail).font(.caption).foregroundStyle(Color.subtleText)
         }
     }
@@ -298,6 +299,8 @@ struct PackScanView: View {
         } else {
             startAssign(code)
         }
+        // Erkannte Packung: VoiceOver springt zum neuen Inhalt statt auf dem Kamerabild zu bleiben
+        AccessibilityNotification.LayoutChanged().post()
     }
 
     private func startAssign(_ code: PackCode) {
@@ -374,6 +377,7 @@ struct PackScanView: View {
     private func showToast(_ text: String) {
         toastTask?.cancel()
         withAnimation { toast = text }
+        AccessibilityNotification.Announcement(text).post()
         toastTask = Task { @MainActor in
             try? await Task.sleep(for: .seconds(2.5))
             guard !Task.isCancelled else { return }

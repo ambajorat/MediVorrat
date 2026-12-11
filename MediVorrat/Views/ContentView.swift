@@ -101,7 +101,8 @@ struct ContentView: View {
     private var headerArea: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("MediVorrat")
-                .font(.system(size: 22, weight: .bold, design: .serif))
+                .scaledFont(22, weight: .bold, design: .serif, relativeTo: .title2)
+                .accessibilityAddTraits(.isHeader)
             Text("Vorrat im Blick, Rezepte rechtzeitig")
                 .font(.caption)
                 .foregroundStyle(Color.subtleText)
@@ -136,6 +137,7 @@ struct ContentView: View {
             .padding(12)
             .background(Color.accent.opacity(0.12), in: .rect(cornerRadius: 10))
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.accent.opacity(0.3)))
+            .accessibilityElement(children: .combine)
         }
     }
 
@@ -144,8 +146,10 @@ struct ContentView: View {
             Image(systemName: "pills.fill")
                 .font(.system(size: 36))
                 .foregroundStyle(Color.accent)
+                .accessibilityHidden(true)
             Text("Noch keine Medikamente")
-                .font(.system(size: 20, weight: .bold, design: .serif))
+                .scaledFont(20, weight: .bold, design: .serif, relativeTo: .title3)
+                .accessibilityAddTraits(.isHeader)
             // Kein eigener „Mit Apple Health starten“-Knopf vor der Health-Abfrage (App Review 5.1.1(iv)):
             // Health wird nur über den Schalter in den Einstellungen eingeschaltet.
             Text("Leg deine Medikamente mit Einnahmeplan und Bestand an, oder scanne eine Packung. Die App zieht jeden Tag die geplante Menge ab und sagt dir, wann du ein Rezept anfordern solltest.")
