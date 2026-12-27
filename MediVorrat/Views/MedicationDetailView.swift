@@ -49,8 +49,18 @@ private struct MedicationForm: View {
                     }
                     HStack { Text("Status"); Spacer(); StatusTag(status: f.status) }
                 }
+                if draft.stock == nil {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Wie viele hast du noch?")
+                            .font(.headline)
+                        Text("Dann rechnet MediVorrat aus, wie lange dein Vorrat reicht.")
+                            .font(.subheadline)
+                            .foregroundStyle(Color.subtleText)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
                 HStack {
-                    TextField("Jetzt gezählt", text: $countText)
+                    TextField("Vorhandener Bestand", text: $countText)
                         .keyboardType(.decimalPad)
                         .focused($focused, equals: .count)
                     Button("Übernehmen") { applyCount() }
@@ -70,12 +80,15 @@ private struct MedicationForm: View {
             } header: {
                 Text("Bestand")
             } footer: {
-                if store.settings.healthConnected && draft.healthName != nil {
-                    Text("Abgezogen wird, was du in Apple Health als „genommen“ protokollierst.")
-                } else if draft.isWeekly {
-                    Text("Abgezogen wird am Einnahmetag die Menge aus dem Einnahmeplan.")
-                } else {
-                    Text("Abgezogen wird pro Tag die Menge aus dem Einnahmeplan.")
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Zähle alles, was du noch hast, auch angebrochene Packungen. Die Zahl ersetzt den bisherigen Bestand.")
+                    if store.settings.healthConnected && draft.healthName != nil {
+                        Text("Abgezogen wird, was du in Apple Health als „genommen“ protokollierst.")
+                    } else if draft.isWeekly {
+                        Text("Abgezogen wird am Einnahmetag die Menge aus dem Einnahmeplan.")
+                    } else {
+                        Text("Abgezogen wird pro Tag die Menge aus dem Einnahmeplan.")
+                    }
                 }
             }
 

@@ -32,6 +32,8 @@ struct PackScanView: View {
     @State private var ocrPackSize: Int?
     @State private var selectedMed: UUID?
     @State private var packSizeText = ""
+    /// Rest einer angebrochenen Packung; leer = volle Packung
+    @State private var remainingText = ""
     @State private var toast: String?
     @State private var toastTask: Task<Void, Never>?
     @State private var recognizedNames: [String] = []
@@ -39,7 +41,7 @@ struct PackScanView: View {
     @State private var newStrength = ""
     @State private var newDoses: Double = 1
 
-    private enum Field { case size, name, strength }
+    private enum Field { case size, name, strength, remaining }
     @FocusState private var focused: Field?
 
     /// Eintrag im Auswahlmenü für „neues Medikament anlegen“
@@ -51,6 +53,14 @@ struct PackScanView: View {
     private var canAssign: Bool {
         guard selectedMed != nil, packSizeValue != nil else { return false }
         return !isNewMed || !newName.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    /// Einzubuchende Menge: leer = volle Packung, sonst 1 bis Packungsgröße; nil = ungültige Eingabe
+    private func bookAmount(packSize: Int) -> Int? {
+        let text = remainingText.trimmingCharacters(in: .whitespaces)
+        if text.isEmpty { return packSize }
+        guard let n = Int(text), n >= 1, n <= packSize else { return nil }
+        return n
     }
 
     var body: some View {
@@ -114,12 +124,16 @@ struct PackScanView: View {
                     let size = known.entry.packSize
                     let label = code.label
                     header(known.med.displayName, detail: String(localized: "Packung à \(size) Stück, \(label)"))
+                    remainingField(packSize: size)
                     Button {
-                        book(code, medID: known.med.id, size: known.entry.packSize)
+                        if let amount = bookAmount(packSize: size) {
+                            book(code, medID: known.med.id, size: size, amount: amount)
+                        }
                     } label: {
-                        Label("Einbuchen (+\(known.entry.packSize))", systemImage: "shippingbox")
+                        Label("Einbuchen (+\(bookAmount(packSize: size) ?? size))", systemImage: "shippingbox")
                     }
                     .buttonStyle(LargeButtonStyle())
+                    .disabled(bookAmount(packSize: size) == nil)
                     if let fixed = fixedMed, fixed.id != known.med.id {
                         Button("Stattdessen \(fixed.name) zuordnen") { startAssign(code) }
                             .font(.subheadline)
@@ -212,16 +226,22 @@ struct PackScanView: View {
                         .foregroundStyle(Color.subtleText)
                 }
 
+                if let size = packSizeValue {
+                    remainingField(packSize: size)
+                }
+
                 Button {
-                    if let id = resolveMedication(), let size = packSizeValue {
-                        book(code, medID: id, size: size)
+                    // Menge zuerst prüfen: resolveMedication() legt ein neues Medikament sofort an
+                    if let size = packSizeValue, let amount = bookAmount(packSize: size),
+                       let id = resolveMedication() {
+                        book(code, medID: id, size: size, amount: amount)
                     }
                 } label: {
                     Label(isNewMed ? String(localized: "Anlegen und einbuchen") : String(localized: "Zuordnen und einbuchen"),
                           systemImage: "checkmark.circle")
                 }
                 .buttonStyle(LargeButtonStyle())
-                .disabled(!canAssign)
+                .disabled(!canAssign || packSizeValue.flatMap { bookAmount(packSize: $0) } == nil)
 
                 Button(isNewMed ? String(localized: "Nur anlegen, Bestand nicht ändern")
                                 : String(localized: "Nur zuordnen, Bestand nicht ändern")) {
@@ -240,6 +260,33 @@ struct PackScanView: View {
             }
         }
         .padding(20)
+    }
+
+    /// Für angebrochene Packungen: wie viel ist noch drin? Leer = volle Packung (grau vorgegeben).
+    private func remainingField(packSize: Int) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("Noch in der Packung")
+                Spacer()
+                TextField(String(packSize), text: $remainingText)
+                    .keyboardType(.numberPad)
+                    .multilineTextAlignment(.trailing)
+                    .focused($focused, equals: .remaining)
+                    .frame(width: 100)
+                    .accessibilityLabel(Text("Noch in der Packung"))
+            }
+            .padding(12)
+            .background(Color.cardBg, in: .rect(cornerRadius: 10))
+            if bookAmount(packSize: packSize) == nil {
+                Text("Bitte eine Zahl von 1 bis \(packSize) eingeben.")
+                    .font(.caption)
+                    .foregroundStyle(Color.statusRed)
+            } else {
+                Text("Schon angebrochen? Trag ein, wie viele noch drin sind.")
+                    .font(.caption)
+                    .foregroundStyle(Color.subtleText)
+            }
+        }
     }
 
     private func header(_ title: String, detail: String) -> some View {
@@ -351,15 +398,16 @@ struct PackScanView: View {
     private var panelHeight: CGFloat {
         switch phase {
         case .scanning: return 120
-        case .known, .duplicate: return 240
-        case .unknown: return isNewMed ? 460 : 330
+        case .known: return 320
+        case .duplicate: return 240
+        case .unknown: return isNewMed ? 460 : 410
         }
     }
 
-    private func book(_ code: PackCode, medID: UUID, size: Int) {
-        store.bookPack(code, medicationID: medID, packSize: size)
+    private func book(_ code: PackCode, medID: UUID, size: Int, amount: Int? = nil) {
+        store.bookPack(code, medicationID: medID, packSize: size, amount: amount)
         let name = store.medications.first(where: { $0.id == medID })?.name ?? String(localized: "Packung")
-        showToast(String(localized: "\(name): +\(size) eingebucht"))
+        showToast(String(localized: "\(name): +\(amount ?? size) eingebucht"))
         resetScan(keepSeen: true)
     }
 
@@ -369,6 +417,7 @@ struct PackScanView: View {
         phase = .scanning
         ocrPackSize = nil
         packSizeText = ""
+        remainingText = ""
         recognizedNames = []
         focused = nil
         if !keepSeen { lastRaw = [] }

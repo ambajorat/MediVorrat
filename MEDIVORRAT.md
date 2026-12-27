@@ -4,6 +4,47 @@ Eigene iOS-App für Medikamentenvorrat und Rezeptanfragen. SwiftUI, iOS 26, Xcod
 
 ---
 
+## 27.12.2026 – Version 1.3: Vorhandenen Bestand und angebrochene Packungen erfassen (direkt im Projektordner geändert)
+
+**Anlass:** Anregung eines Nutzers – bestehender Bestand sollte sich auch ohne neue Packung erfassen lassen. Ging schon („Jetzt gezählt“), war aber nicht zu erkennen; beim Scannen fehlte es ganz.
+
+**Geändert**
+- MedicationDetailView: Feld „Jetzt gezählt“ heißt „Vorhandener Bestand“, Hinweis „Zähle alles … auch angebrochene Packungen“; ohne Bestand steht oben „Wie viele hast du noch?“
+- PackScanView: Feld „Noch in der Packung“ bei bekannten und neuen Packungen. Leer = volle Packung (Stückzahl grau vorgegeben), erlaubt ist 1 bis Packungsgröße
+- Store.bookPack: neuer Parameter amount. Packungsgröße bleibt voll gespeichert; bei angebrochener Packung bleibt „angefragt“ stehen
+- Localizable.xcstrings: 7 neue Texte DE/EN, „Jetzt gezählt“ entfernt
+- Version 1.3 (Build 1) in project.yml und im Xcode-Projekt
+
+**Offene Punkte**
+- Build und Test in Xcode (kein xcodegen nötig, keine neuen Dateien): angebrochene Packung bei bekanntem, neuem und noch nicht angelegtem Medikament; ungültige Zahl; große Schrift
+- Archivieren als 1.3 (1), hochladen, Version 1.3 in App Store Connect anlegen
+- Commit und Push (auch der Commit „1.2 (1): Barrierefreiheit“ war noch nicht auf GitHub)
+
+---
+
+## 11.12.2026 – Version 1.2: Barrierefreiheit (Patch MediVorrat-12-Barrierefreiheit.patch)
+
+**Anlass:** Code-Check aller App-Store-Apps auf Barrierefreiheit (gleiche Runde wie Blase & Darm 4.26). MediVorrat nutzt fast nur Standard-Elemente – VoiceOver liest dadurch das meiste schon richtig, Status hat immer Text (nicht nur Farbe). Lücken: feste Schriftgrößen, Scannen für VoiceOver ohne Rückmeldung, kein „Kontrast erhöhen“/„Bewegung reduzieren“.
+
+**Geändert** (auf GitHub-Stand 0ce40d7)
+- Neu `MediVorrat/Barrierefreiheit.swift` (→ xcodegen generate): `scaledFont()`, `Color(light:dark:highContrastLight:highContrastDark:)` u. a.
+- Skalierende Schrift: Bestandszahl in der Liste, App-Titel, Leerzustand, Scan-Überschriften; Überschriften als Header
+- Packung scannen: Toast wird angesagt, nach dem Erkennen springt VoiceOver zum neuen Inhalt (LayoutChanged)
+- Banner „Rezept jetzt anfordern“ als ein Element
+- „Kontrast erhöhen“: accent, subtleText, pillBorder, statusRed, statusOk; „Bewegung reduzieren“: LargeButtonStyle
+- Version 1.2 (Build 1). Keine neuen Texte im Katalog. Syntax mit tree-sitter geprüft, **nicht kompiliert**
+
+**Einspielen**
+- `cd ~/github/MediVorrat && git status --short && git log --oneline -1 && git am -3 ~/Library/Mobile\ Documents/com~apple~CloudDocs/dokumente_amb/Claude\ MDs/MediVorrat-12-Barrierefreiheit.patch`
+- `xcodegen generate` → ⌘R, dann `git push`
+- Falls der lokale Stand weiter ist als GitHub (0ce40d7): `git am --abort` und melden
+
+**Offene Punkte**
+- Test: größte Textgröße, VoiceOver beim Scannen, „Kontrast erhöhen“
+- Widget/Health-Import nicht angefasst
+
+---
+
 ## 06.10.2026 – App-Review-Ablehnung 5.1.1(iv), Build 1.1 (3) (ZIP MediVorrat-Review-Fix.zip)
 
 **Ablehnung (1.1 (2), iPad Air 11"):** Guideline 5.1.1(iv) – Startbildschirm ohne Medikamente zeigte vor der Health-Abfrage einen eigenen Hinweis mit „Mit Apple Health starten“ (Apple will „Weiter“/„Fortfahren“) und „Ohne Health, manuell anlegen“ (Nutzer konnte die Abfrage überspringen; Apple verlangt, dass nach einem Vorab-Hinweis immer die Abfrage folgt).

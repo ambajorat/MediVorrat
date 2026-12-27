@@ -1540,22 +1540,6 @@
         }
       }
     },
-    "Jetzt gezählt" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jetzt gezählt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Counted just now"
-          }
-        }
-      }
-    },
     "Keine neuen Medikamente" : {
       "localizations" : {
         "de" : {
@@ -2966,6 +2950,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Assign and add to stock"
+          }
+        }
+      }
+    },
+    "Vorhandener Bestand" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorhandener Bestand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current stock"
+          }
+        }
+      }
+    },
+    "Wie viele hast du noch?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie viele hast du noch?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How many do you have left?"
+          }
+        }
+      }
+    },
+    "Dann rechnet MediVorrat aus, wie lange dein Vorrat reicht." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dann rechnet MediVorrat aus, wie lange dein Vorrat reicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MediVorrat will then work out how long your supply lasts."
+          }
+        }
+      }
+    },
+    "Zähle alles, was du noch hast, auch angebrochene Packungen. Die Zahl ersetzt den bisherigen Bestand." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zähle alles, was du noch hast, auch angebrochene Packungen. Die Zahl ersetzt den bisherigen Bestand."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Count everything you have left, including opened packs. This number replaces the previous stock."
+          }
+        }
+      }
+    },
+    "Noch in der Packung" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch in der Packung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left in the pack"
+          }
+        }
+      }
+    },
+    "Bitte eine Zahl von 1 bis %lld eingeben." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitte eine Zahl von 1 bis %lld eingeben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please enter a number from 1 to %lld."
+          }
+        }
+      }
+    },
+    "Schon angebrochen? Trag ein, wie viele noch drin sind." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schon angebrochen? Trag ein, wie viele noch drin sind."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already opened? Enter how many are left."
           }
         }
       }

@@ -307,15 +307,17 @@ final class Store {
 
     /// Packung einbuchen: Bestand = aktuell + Stückzahl, „angefragt“ zurücksetzen.
     /// Ist noch kein Bestand erfasst, startet der Bestand mit dieser Packung.
-    func bookPack(_ code: PackCode, medicationID: UUID, packSize: Int) {
+    /// `amount`: Rest einer angebrochenen Packung (nil = volle Packung). Die Packungsgröße bleibt davon
+    /// unberührt, und eine angebrochene Packung gilt nicht als neue Lieferung („angefragt“ bleibt stehen).
+    func bookPack(_ code: PackCode, medicationID: UUID, packSize: Int, amount: Int? = nil) {
         guard let i = medications.firstIndex(where: { $0.id == medicationID }) else { return }
         packCatalog[code.key] = PackEntry(medicationID: medicationID, packSize: packSize)
         if medications[i].packSize == nil { medications[i].packSize = packSize }
         let current = forecast(medications[i]).current ?? 0
-        medications[i].stock = current.rounded(.down) + Double(packSize)
+        medications[i].stock = current.rounded(.down) + Double(amount ?? packSize)
         medications[i].stockDate = .now
         medications[i].consumedSinceStock = 0
-        medications[i].orderedOn = nil
+        if (amount ?? packSize) >= packSize { medications[i].orderedOn = nil }
         noteHappyMoment()
         if let id = code.packID {
             bookedPacks.append(id)
