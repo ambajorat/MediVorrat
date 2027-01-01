@@ -134,12 +134,7 @@ private struct MedicationForm: View {
                         }
                     }
                 }
-                DoseChips(dose: $draft.dosesPerDay)
-                Stepper(value: $draft.dosesPerDay, in: 0...20, step: 0.5) {
-                    LabeledContent(draft.isWeekly ? LocalizedStringKey("Stück pro Woche") : LocalizedStringKey("Stück pro Tag")) {
-                        Text(draft.dosesPerDay.pieces).monospacedDigit()
-                    }
-                }
+                IntakeEditor(intake: $draft.intake, isWeekly: draft.isWeekly)
                 LabeledContent("Stück pro Packung") {
                     TextField("z. B. 100", text: $packText)
                         .keyboardType(.numberPad)
@@ -283,7 +278,10 @@ private struct MedicationForm: View {
             get: { draft.weeklyDay != nil },
             set: { on in
                 guard on != (draft.weeklyDay != nil) else { return }
-                changePlan { $0.weeklyDay = on ? Calendar.current.component(.weekday, from: .now) : nil }
+                changePlan {
+                    $0.weeklyDay = on ? Calendar.current.component(.weekday, from: .now) : nil
+                    $0.dayTimes = nil
+                }
             }
         )
     }
@@ -303,6 +301,44 @@ private struct MedicationForm: View {
             new.consumedSinceStock = 0
         }
         draft = new
+    }
+}
+
+/// Menge eingeben: entweder als Tagesmenge oder je Tageszeit (z. B. ½ morgens und ½ abends).
+/// Liefert mehrere Zeilen – im Formular wie im Scan-Dialog.
+struct IntakeEditor: View {
+    @Binding var intake: Intake
+    var isWeekly = false
+
+    var body: some View {
+        if !isWeekly {
+            Toggle("Nach Tageszeit", isOn: Binding(
+                get: { intake.usesTimes },
+                set: { intake.setUsesTimes($0) }
+            ))
+        }
+        if intake.usesTimes && !isWeekly {
+            ForEach(DayTime.allCases) { time in
+                Stepper(value: Binding(
+                    get: { intake.amount(time) },
+                    set: { intake.set(time, $0) }
+                ), in: 0...20, step: 0.5) {
+                    LabeledContent(time.label) {
+                        Text(verbatim: intake.amount(time).pieces).monospacedDigit()
+                    }
+                }
+            }
+            LabeledContent("Zusammen pro Tag") {
+                Text("\(intake.dose.pieces) Stück").monospacedDigit()
+            }
+        } else {
+            DoseChips(dose: $intake.dose)
+            Stepper(value: $intake.dose, in: 0...20, step: 0.5) {
+                LabeledContent(isWeekly ? LocalizedStringKey("Stück pro Woche") : LocalizedStringKey("Stück pro Tag")) {
+                    Text(verbatim: intake.dose.pieces).monospacedDigit()
+                }
+            }
+        }
     }
 }
 

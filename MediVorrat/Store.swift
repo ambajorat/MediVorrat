@@ -407,6 +407,8 @@ final class Store {
             let day = Calc.weekdayName(wd, short: false, locale: Locale(identifier: en ? "en_GB" : "de_DE"))
             return en ? "\(n) per week (\(day))" : "\(n) Stück pro Woche (\(day))"
         }
+        let parts = m.intake.parts.map { time, amount in time.mailText(amount.pieces, en: en) }
+        if !parts.isEmpty { return parts.joined(separator: ", ") }
         return en ? "\(n) per day" : "\(n) Stück täglich"
     }
 

@@ -39,7 +39,7 @@ struct PackScanView: View {
     @State private var recognizedNames: [String] = []
     @State private var newName = ""
     @State private var newStrength = ""
-    @State private var newDoses: Double = 1
+    @State private var newIntake = Intake()
 
     private enum Field { case size, name, strength, remaining }
     @FocusState private var focused: Field?
@@ -183,10 +183,7 @@ struct PackScanView: View {
                             .submitLabel(.next)
                             .onSubmit { focused = .size }
                         Divider()
-                        DoseChips(dose: $newDoses)
-                        Stepper(value: $newDoses, in: 0.5...20, step: 0.5) {
-                            Text("\(newDoses.pieces) Stück pro Tag")
-                        }
+                        IntakeEditor(intake: $newIntake)
                     }
                     .padding(12)
                     .background(Color.cardBg, in: .rect(cornerRadius: 10))
@@ -362,7 +359,7 @@ struct PackScanView: View {
         packSizeText = (knownSize ?? ocrPackSize ?? medPack).map(String.init) ?? ""
         newName = ""
         newStrength = ""
-        newDoses = 1
+        newIntake = Intake()
         phase = .unknown(code)
     }
 
@@ -374,8 +371,9 @@ struct PackScanView: View {
         guard !name.isEmpty else { return nil }
         let m = Medication(name: name,
                            strength: newStrength.trimmingCharacters(in: .whitespaces),
-                           dosesPerDay: newDoses,
-                           packSize: packSizeValue)
+                           dosesPerDay: newIntake.dose,
+                           packSize: packSizeValue,
+                           dayTimes: newIntake.times)
         store.add([m])
         return m.id
     }

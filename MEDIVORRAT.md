@@ -4,6 +4,25 @@ Eigene iOS-App für Medikamentenvorrat und Rezeptanfragen. SwiftUI, iOS 26, Xcod
 
 ---
 
+## 01.01.2027 – Version 1.4 (Build 3): Menge nach Tageszeit (direkt im Projektordner geändert)
+
+**Anlass:** Wunsch André – ½ morgens und ½ abends eingeben, nicht nur die Tagesmenge.
+
+**Geändert**
+- Models: Medication.dayTimes (optional: morgens, mittags, abends, zur Nacht), DayTime, Intake. Die Summe steht immer in dosesPerDay; Prognose und Erinnerungen rechnen unverändert damit
+- Neu IntakeEditor (in MedicationDetailView.swift): Schalter „Nach Tageszeit“ + vier Stepper in halben Schritten + Summe; auch beim Anlegen über den Scan. Nur bei täglicher Einnahme
+- Liste und Rezept-Mail zeigen „½ morgens, ½ abends“ (Mail DE/EN)
+- Localizable.xcstrings: 10 neue Texte DE/EN, „%@ Stück pro Tag“ entfernt; Build 3
+
+**Merke**
+- Keine Einnahme-Erinnerung: MediVorrat zieht den Vorrat weiter einmal pro Kalendertag ab
+
+**Offene Punkte**
+- Syntax geprüft, **nicht kompiliert**: Build und Test in Xcode (kein xcodegen nötig)
+- Test: ½ + ½ → Summe 1, Liste, Rezept-Mail; Schalter aus → Tagesmenge bleibt; Wechsel auf wöchentlich
+
+---
+
 ## 01.01.2027 – Version 1.4 (Build 2): Halbe Tabletten (direkt im Projektordner geändert)
 
 **Anlass:** Wunsch André – halbe Tablette als Auswahl. Der Stepper konnte 0,5 schon, man sah es aber nicht; im Bestand wurde die halbe Tablette weggerundet.

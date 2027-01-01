@@ -22,6 +22,19 @@ struct Medication: Codable, Identifiable, Hashable {
     /// Eigener Vorlauf in Tagen, z. B. bei Bezug aus dem Ausland (nil = Vorlauf aus den Einstellungen)
     var leadDays: Int? = nil
 
+    /// Menge je Tageszeit [morgens, mittags, abends, zur Nacht]; nil = nur Tagesmenge.
+    /// Die Summe steht immer auch in dosesPerDay – gerechnet wird ausschließlich damit.
+    var dayTimes: [Double]? = nil
+
+    /// Einnahmeplan als ein Wert, damit Menge und Tageszeiten immer zusammen geändert werden
+    var intake: Intake {
+        get { Intake(dose: dosesPerDay, times: isWeekly ? nil : dayTimes) }
+        set {
+            dosesPerDay = newValue.dose
+            dayTimes = newValue.times
+        }
+    }
+
     /// Tatsächlich geltender Vorlauf
     func effectiveLeadDays(_ settings: AppSettings) -> Int { leadDays ?? settings.leadDays }
 
@@ -39,7 +52,74 @@ struct Medication: Codable, Identifiable, Hashable {
             let day = Calc.weekdayName(wd, short: true)
             return String(localized: "\(n) pro Woche, \(day)")
         }
+        let parts = intake.parts.map { time, amount in time.text(amount.pieces) }
+        if !parts.isEmpty { return parts.joined(separator: ", ") }
         return String(localized: "\(n) pro Tag")
+    }
+}
+
+/// Tageszeiten wie im Medikationsplan (morgens – mittags – abends – zur Nacht)
+enum DayTime: Int, CaseIterable, Identifiable {
+    case morning = 0, noon, evening, night
+    var id: Int { rawValue }
+
+    var label: String {
+        switch self {
+        case .morning: return String(localized: "Morgens")
+        case .noon: return String(localized: "Mittags")
+        case .evening: return String(localized: "Abends")
+        case .night: return String(localized: "Zur Nacht")
+        }
+    }
+
+    /// „½ morgens“ – in der Sprache der App
+    func text(_ n: String) -> String {
+        switch self {
+        case .morning: return String(localized: "\(n) morgens")
+        case .noon: return String(localized: "\(n) mittags")
+        case .evening: return String(localized: "\(n) abends")
+        case .night: return String(localized: "\(n) zur Nacht")
+        }
+    }
+
+    /// „½ morgens“ – in der Sprache der Rezept-Mail
+    func mailText(_ n: String, en: Bool) -> String {
+        switch self {
+        case .morning: return en ? "\(n) morning" : "\(n) morgens"
+        case .noon: return en ? "\(n) noon" : "\(n) mittags"
+        case .evening: return en ? "\(n) evening" : "\(n) abends"
+        case .night: return en ? "\(n) bedtime" : "\(n) zur Nacht"
+        }
+    }
+}
+
+struct Intake: Equatable {
+    var dose: Double = 1
+    var times: [Double]? = nil
+
+    var usesTimes: Bool { times != nil }
+
+    func amount(_ t: DayTime) -> Double {
+        guard let times, times.indices.contains(t.rawValue) else { return 0 }
+        return times[t.rawValue]
+    }
+
+    mutating func set(_ t: DayTime, _ value: Double) {
+        var all = DayTime.allCases.map { amount($0) }
+        all[t.rawValue] = value
+        times = all
+        dose = all.reduce(0, +)
+    }
+
+    /// Einschalten: bisherige Tagesmenge steht zunächst morgens. Ausschalten: Summe bleibt Tagesmenge.
+    mutating func setUsesTimes(_ on: Bool) {
+        guard on != usesTimes else { return }
+        times = on ? [dose, 0, 0, 0] : nil
+    }
+
+    /// Nur Tageszeiten mit einer Menge
+    var parts: [(DayTime, Double)] {
+        DayTime.allCases.map { ($0, amount($0)) }.filter { $0.1 > 0 }
     }
 }
 
