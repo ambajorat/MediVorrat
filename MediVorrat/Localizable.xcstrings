@@ -1012,22 +1012,6 @@
         }
       }
     },
-    "Der Vorlauf ist die Zeit, die Praxis und Apotheke zusammen brauchen. Die Erinnerungen kommen auch, wenn du die App nicht öffnest: am Anfordern-Tag, danach alle 3 Tage, und 3 Tage bevor der Vorrat endet." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Vorlauf ist die Zeit, die Praxis und Apotheke zusammen brauchen. Die Erinnerungen kommen auch, wenn du die App nicht öffnest: am Anfordern-Tag, danach alle 3 Tage, und 3 Tage bevor der Vorrat endet."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lead time is how long your practice and pharmacy need together. Reminders arrive even if you don’t open the app: on the request day, then every 3 days, and 3 days before your supply runs out."
-          }
-        }
-      }
-    },
     "Die Kamera ist nicht verfügbar. Prüfe in den iPhone-Einstellungen unter MediVorrat, ob der Kamerazugriff erlaubt ist." : {
       "localizations" : {
         "de" : {
@@ -3062,6 +3046,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Already opened? Enter how many are left."
+          }
+        }
+      }
+    },
+    "Der Vorlauf ist die Zeit, die Praxis und Apotheke zusammen brauchen. Beim einzelnen Medikament kannst du einen eigenen Vorlauf einstellen. Die Erinnerungen kommen auch, wenn du die App nicht öffnest: am Anfordern-Tag, danach alle 3 Tage, und 3 Tage bevor der Vorrat endet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Vorlauf ist die Zeit, die Praxis und Apotheke zusammen brauchen. Beim einzelnen Medikament kannst du einen eigenen Vorlauf einstellen. Die Erinnerungen kommen auch, wenn du die App nicht öffnest: am Anfordern-Tag, danach alle 3 Tage, und 3 Tage bevor der Vorrat endet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lead time is how long your practice and pharmacy need together. You can set a separate lead time for each medication. Reminders arrive even if you don’t open the app: on the request day, then every 3 days, and 3 days before your supply runs out."
+          }
+        }
+      }
+    },
+    "Der Balken zeigt die Reichweite bis 90 Tage, der Strich den spätesten Tag für die Rezeptanfrage (%lld Tage Vorlauf, wenn beim Medikament kein eigener eingestellt ist)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Balken zeigt die Reichweite bis 90 Tage, der Strich den spätesten Tag für die Rezeptanfrage (%lld Tage Vorlauf, wenn beim Medikament kein eigener eingestellt ist)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bar shows how long your supply lasts (up to 90 days); the mark shows the last day to request a prescription (%lld days lead time, unless the medication has its own)."
+          }
+        }
+      }
+    },
+    "Eigener Vorlauf" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigener Vorlauf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom lead time"
+          }
+        }
+      }
+    },
+    "Es gilt der Vorlauf aus den Einstellungen (%lld Tage). Dauert die Beschaffung länger, zum Beispiel aus dem Ausland, schalte einen eigenen Vorlauf ein." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gilt der Vorlauf aus den Einstellungen (%lld Tage). Dauert die Beschaffung länger, zum Beispiel aus dem Ausland, schalte einen eigenen Vorlauf ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The lead time from Settings applies (%lld days). If this medication takes longer to get, for example from abroad, turn on a custom lead time."
+          }
+        }
+      }
+    },
+    "Gilt nur für dieses Medikament. So viele Tage vor dem Ende des Vorrats erinnert dich MediVorrat an das Rezept." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gilt nur für dieses Medikament. So viele Tage vor dem Ende des Vorrats erinnert dich MediVorrat an das Rezept."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applies only to this medication. MediVorrat reminds you about the prescription this many days before your supply runs out."
           }
         }
       }

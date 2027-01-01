@@ -19,6 +19,11 @@ struct Medication: Codable, Identifiable, Hashable {
     var healthName: String? = nil
     var orderedOn: Date? = nil
     var isPaused: Bool = false
+    /// Eigener Vorlauf in Tagen, z. B. bei Bezug aus dem Ausland (nil = Vorlauf aus den Einstellungen)
+    var leadDays: Int? = nil
+
+    /// Tatsächlich geltender Vorlauf
+    func effectiveLeadDays(_ settings: AppSettings) -> Int { leadDays ?? settings.leadDays }
 
     var displayName: String { strength.isEmpty ? name : "\(name) \(strength)" }
 
@@ -233,7 +238,7 @@ enum Calc {
             until = cal.date(byAdding: .day, value: left, to: today) ?? today
         }
         let daysLeft = days(from: today, to: until)
-        let orderBy = cal.date(byAdding: .day, value: -settings.leadDays, to: until) ?? until
+        let orderBy = cal.date(byAdding: .day, value: -m.effectiveLeadDays(settings), to: until) ?? until
         let orderIn = days(from: today, to: orderBy)
 
         let status: StockStatus

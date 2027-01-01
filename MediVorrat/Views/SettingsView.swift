@@ -78,7 +78,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Planung")
                 } footer: {
-                    Text("Der Vorlauf ist die Zeit, die Praxis und Apotheke zusammen brauchen. Die Erinnerungen kommen auch, wenn du die App nicht öffnest: am Anfordern-Tag, danach alle 3 Tage, und 3 Tage bevor der Vorrat endet.")
+                    Text("Der Vorlauf ist die Zeit, die Praxis und Apotheke zusammen brauchen. Beim einzelnen Medikament kannst du einen eigenen Vorlauf einstellen. Die Erinnerungen kommen auch, wenn du die App nicht öffnest: am Anfordern-Tag, danach alle 3 Tage, und 3 Tage bevor der Vorrat endet.")
                 }
 
                 if HealthSync.shared.isAvailable || store.settings.healthConnected {

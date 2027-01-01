@@ -4,6 +4,27 @@ Eigene iOS-App für Medikamentenvorrat und Rezeptanfragen. SwiftUI, iOS 26, Xcod
 
 ---
 
+## 01.01.2027 – Version 1.4: Eigener Vorlauf pro Medikament (Patch MediVorrat-14-Vorlauf.patch)
+
+**Anlass:** Wunsch einer Nutzerin – ein Medikament kommt aus dem Ausland und muss mindestens 4 Wochen vorher angefordert werden. Der Vorlauf galt bisher für alle Medikamente gleich.
+
+**Geändert** (auf GitHub-Stand 9cccdc1)
+- Models: Medication.leadDays (optional, nil = Vorlauf aus den Einstellungen) + effectiveLeadDays(); Calc.forecast rechnet damit – Status, Erinnerungen und Rezeptvorauswahl ziehen automatisch mit
+- MedicationDetailView, Abschnitt „Rezept“: Schalter „Eigener Vorlauf“ + Stepper 3–90 Tage, Startwert = allgemeiner Vorlauf
+- ContentView: Strich im Balken je Medikament, Text unter der Liste angepasst; SettingsView: Hinweis auf den eigenen Vorlauf
+- Localizable.xcstrings: 4 neue Texte DE/EN, Fußtext Planung geändert
+- Version 1.4 (Build 1) in project.yml
+
+**Merke**
+- Alte Daten bleiben lesbar. Bei iCloud-Abgleich mit einem Gerät auf 1.3 kann der eigene Vorlauf verloren gehen, wenn dort zuletzt gespeichert wird → alle Geräte aktualisieren
+
+**Offene Punkte**
+- Syntax geprüft, **nicht kompiliert**: xcodegen generate, Build und Test in Xcode
+- Test: eigener Vorlauf an/aus, Wert ändern, Status und „Rezept anfordern bis“ prüfen, zweites Medikament bleibt unverändert
+- Commit/Push, Archiv, 1.4 in App Store Connect; danach Kathi Bescheid geben
+
+---
+
 ## 27.12.2026 – Version 1.3: Vorhandenen Bestand und angebrochene Packungen erfassen (direkt im Projektordner geändert)
 
 **Anlass:** Anregung eines Nutzers – bestehender Bestand sollte sich auch ohne neue Packung erfassen lassen. Ging schon („Jetzt gezählt“), war aber nicht zu erkennen; beim Scannen fehlte es ganz.

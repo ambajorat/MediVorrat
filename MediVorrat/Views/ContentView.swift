@@ -23,11 +23,17 @@ struct ContentView: View {
                             .padding(.top, 4)
                         ForEach(store.items) { item in
                             NavigationLink(value: item.id) {
-                                MedicationRow(item: item, leadDays: store.settings.leadDays, healthOn: store.settings.healthConnected)
+                                MedicationRow(item: item, leadDays: item.med.effectiveLeadDays(store.settings), healthOn: store.settings.healthConnected)
                             }
                             .buttonStyle(.plain)
                         }
-                        Text("Der Balken zeigt die Reichweite bis 90 Tage, der Strich den spätesten Tag für die Rezeptanfrage (\(store.settings.leadDays) Tage Vorlauf).")
+                        Group {
+                            if store.medications.contains(where: { $0.leadDays != nil }) {
+                                Text("Der Balken zeigt die Reichweite bis 90 Tage, der Strich den spätesten Tag für die Rezeptanfrage (\(store.settings.leadDays) Tage Vorlauf, wenn beim Medikament kein eigener eingestellt ist).")
+                            } else {
+                                Text("Der Balken zeigt die Reichweite bis 90 Tage, der Strich den spätesten Tag für die Rezeptanfrage (\(store.settings.leadDays) Tage Vorlauf).")
+                            }
+                        }
                             .font(.caption)
                             .foregroundStyle(Color.subtleText)
                     }

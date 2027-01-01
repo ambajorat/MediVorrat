@@ -110,15 +110,7 @@ private struct MedicationForm: View {
                 }
             }
 
-            Section("Rezept") {
-                if let d = draft.orderedOn {
-                    LabeledContent("Angefragt am") { Text(d.shortDay) }
-                    Button("Anfrage zurücksetzen") { draft.orderedOn = nil }
-                } else {
-                    Button("Als angefragt markieren") { draft.orderedOn = .now }
-                        .disabled(f.status == .paused)
-                }
-            }
+            prescriptionSection(f)
 
             Section("Angaben") {
                 TextField("Name", text: $draft.name)
@@ -217,6 +209,36 @@ private struct MedicationForm: View {
         .onChange(of: draft.packSize) { _, value in
             // Änderung von außen (z. B. Scan) ins Feld übernehmen, solange nicht getippt wird
             if focused != .packSize { packText = value.map(String.init) ?? "" }
+        }
+    }
+
+    private func prescriptionSection(_ f: Forecast) -> some View {
+        Section {
+            if let d = draft.orderedOn {
+                LabeledContent("Angefragt am") { Text(d.shortDay) }
+                Button("Anfrage zurücksetzen") { draft.orderedOn = nil }
+            } else {
+                Button("Als angefragt markieren") { draft.orderedOn = .now }
+                    .disabled(f.status == .paused)
+            }
+            Toggle("Eigener Vorlauf", isOn: Binding(
+                get: { draft.leadDays != nil },
+                set: { on in draft.leadDays = on ? store.settings.leadDays : nil }
+            ))
+            if let lead = draft.leadDays {
+                Stepper("Vorlauf: \(lead) Tage", value: Binding(
+                    get: { lead },
+                    set: { draft.leadDays = $0 }
+                ), in: 3...90)
+            }
+        } header: {
+            Text("Rezept")
+        } footer: {
+            if draft.leadDays == nil {
+                Text("Es gilt der Vorlauf aus den Einstellungen (\(store.settings.leadDays) Tage). Dauert die Beschaffung länger, zum Beispiel aus dem Ausland, schalte einen eigenen Vorlauf ein.")
+            } else {
+                Text("Gilt nur für dieses Medikament. So viele Tage vor dem Ende des Vorrats erinnert dich MediVorrat an das Rezept.")
+            }
         }
     }
 
