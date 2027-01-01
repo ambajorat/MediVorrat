@@ -78,7 +78,7 @@ struct MedicationRow: View {
                 Spacer()
                 if let c = f.current {
                     HStack(alignment: .firstTextBaseline, spacing: 2) {
-                        Text("\(Int(c.rounded(.down)))")
+                        Text(verbatim: c.halfSteps.pieces)
                             .scaledFont(22, weight: .bold, design: .rounded, relativeTo: .title2)
                             .monospacedDigit()
                             .foregroundStyle(f.status.color)

@@ -302,5 +302,15 @@ extension Date {
 }
 
 extension Double {
-    var pieces: String { formatted(.number.precision(.fractionLength(0...1))) }
+    /// Stückzahl mit Bruchzeichen: „½“, „1“, „1½“ – andere Nachkommastellen als Dezimalzahl
+    var pieces: String {
+        let whole = rounded(.down)
+        if self > 0, self - whole == 0.5 {
+            return whole == 0 ? "½" : whole.formatted(.number.precision(.fractionLength(0))) + "½"
+        }
+        return formatted(.number.precision(.fractionLength(0...1)))
+    }
+
+    /// Auf halbe Stück abgerundet – halbe Tabletten bleiben im Bestand erhalten
+    var halfSteps: Double { (self * 2).rounded(.down) / 2 }
 }

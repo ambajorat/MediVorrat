@@ -314,7 +314,7 @@ final class Store {
         packCatalog[code.key] = PackEntry(medicationID: medicationID, packSize: packSize)
         if medications[i].packSize == nil { medications[i].packSize = packSize }
         let current = forecast(medications[i]).current ?? 0
-        medications[i].stock = current.rounded(.down) + Double(amount ?? packSize)
+        medications[i].stock = current.halfSteps + Double(amount ?? packSize)
         medications[i].stockDate = .now
         medications[i].consumedSinceStock = 0
         if (amount ?? packSize) >= packSize { medications[i].orderedOn = nil }
@@ -347,7 +347,7 @@ final class Store {
         guard settings.healthConnected != on else { return }
         for i in medications.indices {
             if let current = forecast(medications[i]).current {
-                medications[i].stock = current.rounded(.down)
+                medications[i].stock = current.halfSteps
                 medications[i].stockDate = .now
                 medications[i].consumedSinceStock = 0
             }

@@ -42,7 +42,7 @@ private struct MedicationForm: View {
         Form {
             Section {
                 if let c = f.current, let days = f.daysLeft, let until = f.until {
-                    LabeledContent("Aktuell") { Text("\(Int(c.rounded(.down))) Stück").monospacedDigit() }
+                    LabeledContent("Aktuell") { Text("\(c.halfSteps.pieces) Stück").monospacedDigit() }
                     LabeledContent("Reicht") { Text("\(days) Tage, bis \(until.shortDay)") }
                     if let o = f.orderBy {
                         LabeledContent("Rezept anfordern bis") { Text(o.shortDay) }
@@ -134,6 +134,7 @@ private struct MedicationForm: View {
                         }
                     }
                 }
+                DoseChips(dose: $draft.dosesPerDay)
                 Stepper(value: $draft.dosesPerDay, in: 0...20, step: 0.5) {
                     LabeledContent(draft.isWeekly ? LocalizedStringKey("Stück pro Woche") : LocalizedStringKey("Stück pro Tag")) {
                         Text(draft.dosesPerDay.pieces).monospacedDigit()
@@ -269,7 +270,7 @@ private struct MedicationForm: View {
 
     private func receivedPack() {
         guard let p = draft.packSize, let current = store.forecast(draft).current else { return }
-        draft.stock = current.rounded(.down) + Double(p)
+        draft.stock = current.halfSteps + Double(p)
         draft.stockDate = .now
         draft.consumedSinceStock = 0
         draft.orderedOn = nil
@@ -297,10 +298,40 @@ private struct MedicationForm: View {
         change(&new)
         guard new != before else { return }
         if new.stock != nil, let current = store.forecast(before).current {
-            new.stock = current.rounded(.down)
+            new.stock = current.halfSteps
             new.stockDate = .now
             new.consumedSinceStock = 0
         }
         draft = new
+    }
+}
+
+/// Schnellauswahl für die Menge – macht sichtbar, dass auch halbe Tabletten gehen.
+/// Andere Mengen weiter über den Stepper darunter.
+struct DoseChips: View {
+    @Binding var dose: Double
+    private let options: [Double] = [0.5, 1, 1.5, 2]
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(options, id: \.self) { value in
+                let isOn = dose == value
+                Button { dose = value } label: {
+                    Text(verbatim: value.pieces)
+                        .font(.body.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(isOn ? Color.accent.opacity(0.18) : Color.pillBg, in: .rect(cornerRadius: 10))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 10)
+                                .strokeBorder(isOn ? Color.accent : Color.pillBorder, lineWidth: isOn ? 2 : 1)
+                        }
+                        .foregroundStyle(.primary)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("\(value.formatted()) Stück"))
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+            }
+        }
     }
 }

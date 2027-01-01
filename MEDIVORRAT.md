@@ -4,6 +4,22 @@ Eigene iOS-App für Medikamentenvorrat und Rezeptanfragen. SwiftUI, iOS 26, Xcod
 
 ---
 
+## 01.01.2027 – Version 1.4 (Build 2): Halbe Tabletten (direkt im Projektordner geändert)
+
+**Anlass:** Wunsch André – halbe Tablette als Auswahl. Der Stepper konnte 0,5 schon, man sah es aber nicht; im Bestand wurde die halbe Tablette weggerundet.
+
+**Geändert**
+- Neu DoseChips (in MedicationDetailView.swift): Schnellauswahl ½ · 1 · 1½ · 2 über dem Stepper, auch beim Anlegen über den Scan
+- Double.pieces zeigt „½“ und „1½“ statt „0,5“ und „1,5“ (App und Rezept-Mail)
+- Double.halfSteps: Bestand wird auf halbe statt auf ganze Stück abgerundet – Anzeige, Packung erhalten/gescannt, Planwechsel, Health umschalten
+- Localizable.xcstrings: 1 neuer Text DE/EN; Build 2 in project.yml und im Xcode-Projekt
+
+**Offene Punkte**
+- Syntax geprüft, **nicht kompiliert**: Build und Test in Xcode (kein xcodegen nötig)
+- Test: Menge ½, Bestand 10 → reicht 20 Tage; morgen steht 9½; Packung einbuchen behält die halbe
+
+---
+
 ## 01.01.2027 – Version 1.4: Eigener Vorlauf pro Medikament (Patch MediVorrat-14-Vorlauf.patch)
 
 **Anlass:** Wunsch einer Nutzerin – ein Medikament kommt aus dem Ausland und muss mindestens 4 Wochen vorher angefordert werden. Der Vorlauf galt bisher für alle Medikamente gleich.

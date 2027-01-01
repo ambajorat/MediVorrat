@@ -3129,6 +3129,22 @@
           }
         }
       }
+    },
+    "%@ Stück" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Stück"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pcs"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

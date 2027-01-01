@@ -183,6 +183,7 @@ struct PackScanView: View {
                             .submitLabel(.next)
                             .onSubmit { focused = .size }
                         Divider()
+                        DoseChips(dose: $newDoses)
                         Stepper(value: $newDoses, in: 0.5...20, step: 0.5) {
                             Text("\(newDoses.pieces) Stück pro Tag")
                         }
